@@ -1,0 +1,66 @@
+# Configuration file for Federal Funds Rate PID Controller Simulation
+
+# FRED API Configuration
+fred:
+  series_ids:
+    unemployment: "UNRATE"
+    federal_funds: "DFF"
+    inflation: "CORESTICKM159SFRBATL"
+  cache_dir: "data"
+  use_cache: true
+
+# PID Controller Parameters
+pid:
+  # Window size for integral term
+  window_size: 120
+  
+  # Setpoints
+  setpoint_inflation: 2.0
+  setpoint_unemployment: 4.0
+  
+  # Initial PID gains for inflation [Kp, Ki, Kd]
+  initial_gains_inflation: [2.5, 0.002, 0.05]
+  
+  # Initial PID gains for unemployment [Kp, Ki, Kd]
+  initial_gains_unemployment: [1.5, 0.002, 0.05]
+  
+  # Initial weights for dual PID [weight_inf, weight_unrate]
+  initial_weights: [0.75, 0.25]
+  
+  # Initial guess for dual PID tuning
+  # [Kp_INF, Ki_INF, Kd_INF, Kp_UNRATE, Ki_UNRATE, Kd_UNRATE, w_INF, w_UNRATE]
+  initial_guess_dual: [0.749, 0.01, 1.374, 0.5, 0.372, 0.014, 0.407, 0.5]
+  
+  # Optimization bounds
+  # For single PID: [(Kp_min, Kp_max), (Ki_min, Ki_max), (Kd_min, Kd_max)]
+  bounds_single: [[0, 10], [0, 10], [0, 10]]
+  
+  # For dual PID: 6 gain bounds + 2 weight bounds
+  bounds_dual: [[0, 10], [0, 10], [0, 10], [0, 10], [0, 10], [0, 10], [0, 1], [0, 1]]
+  
+  # Advanced tuning options
+  tuning:
+    # Weight recent periods more heavily in loss calculation
+    time_weighted: true
+    # Multiplier for recent periods (higher = more emphasis on recent data)
+    recent_weight_factor: 2.0
+    # Minimum weight for inflation (0.0 to 1.0). Set > 0 to force inflation to have more weight.
+    # Example: 0.5 means inflation must be at least 50% of the total weight
+    min_inf_weight: 0.0
+    # Use two-stage optimization: optimize gains first, then weights separately
+    two_stage: false
+
+# Visualization Configuration
+visualization:
+  figsize: [12, 6]
+  dpi: 300
+  alpha_hist: 0.4
+  output_dir: "outputs"
+  save_plots: true
+  show_plots: true
+
+# Output Configuration
+output:
+  plots_dir: "outputs"
+  data_dir: "data"
+
